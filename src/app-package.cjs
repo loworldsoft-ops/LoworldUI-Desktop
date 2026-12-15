@@ -7,6 +7,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseWindow } = require('./dev-url.cjs');
 
 function resolveAppDir() {
   const candidates = [
@@ -42,6 +43,8 @@ function loadAppPackage(customAppDir) {
     entry: json.entry || 'index.html',
     version: json.version && json.version !== '0.0.0' ? json.version : '0.4.1',
     orientation: json.orientation || 'unspecified',
+    // 창 크기는 선언서 native.window에서 묶기 명령이 넣는다. 셸은 숫자를 갖지 않는다(15번 문서 U7)
+    window: parseWindow(json.window),
     remoteUrl: remoteUrlRaw.startsWith('https://') ? remoteUrlRaw : null,
     appDir,
     wwwDir: path.join(appDir, 'www'),

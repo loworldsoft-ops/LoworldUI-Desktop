@@ -67,4 +67,27 @@ function devReloadFrom(argv) {
   return (argv || []).includes('--dev-reload');
 }
 
-module.exports = { parseDevUrl, devUrlFrom, isSameOrigin, devAppFrom, devTitleFrom, devReloadFrom };
+/**
+ * 창 크기(개발 실행). dev-desktop.mjs가 앱의 선언서에서 계산해 --dev-window로 넘긴다. 없거나 틀리면 null
+ * @returns {{width: number, height: number, minWidth?: number, minHeight?: number} | null}
+ */
+function devWindowFrom(argv) {
+  return parseWindow(argValue(argv, 'dev-window'));
+}
+
+/** app.native.json·인자의 창 크기를 읽는다. 양의 정수만 받는다 */
+function parseWindow(raw) {
+  let value = raw;
+  if (typeof raw === 'string') {
+    try { value = JSON.parse(raw); } catch { return null; }
+  }
+  if (!value || typeof value !== 'object') return null;
+  const out = {};
+  for (const key of ['width', 'height', 'minWidth', 'minHeight']) {
+    const n = value[key];
+    if (Number.isInteger(n) && n > 0) out[key] = n;
+  }
+  return out.width && out.height ? out : null;
+}
+
+module.exports = { parseDevUrl, devUrlFrom, isSameOrigin, devAppFrom, devTitleFrom, devReloadFrom, devWindowFrom, parseWindow };

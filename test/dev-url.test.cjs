@@ -38,3 +38,12 @@ test('다시 읽기만 하는 두 번째 실행을 가린다', () => {
   assert.equal(devReloadFrom(['electron', '.', '--dev-url=http://localhost:4735/']), false);
   assert.equal(devReloadFrom(undefined), false);
 });
+
+test('창 크기는 선언서에서 온 양의 정수만 받는다', () => {
+  const { parseWindow, devWindowFrom } = require('../src/dev-url.cjs');
+  assert.deepEqual(parseWindow({ width: 1280, height: 820, minWidth: 420 }), { width: 1280, height: 820, minWidth: 420 });
+  assert.equal(parseWindow({ width: 1280 }), null);
+  assert.equal(parseWindow('{깨짐'), null);
+  assert.deepEqual(parseWindow({ width: 900, height: 700, minHeight: -1 }), { width: 900, height: 700 });
+  assert.deepEqual(devWindowFrom(['.', '--dev-window={"width":1080,"height":860}']), { width: 1080, height: 860 });
+});

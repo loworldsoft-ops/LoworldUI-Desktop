@@ -12,7 +12,7 @@ const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain, protocol, shell } = require('electron');
 const { loadAppPackage } = require('./app-package.cjs');
 const { SpeechRouter } = require('./speech/speech-router.cjs');
-const { devUrlFrom, isSameOrigin, devAppFrom, devTitleFrom, devReloadFrom } = require('./dev-url.cjs');
+const { devUrlFrom, isSameOrigin, devAppFrom, devTitleFrom, devReloadFrom, devWindowFrom } = require('./dev-url.cjs');
 
 const SCHEME = 'loworld-app';
 const HOST = 'bundle';
@@ -295,15 +295,13 @@ function loadCurrentAppUrl() {
 }
 
 function createWindow() {
-  const isLandscape = appPackage.orientation === 'landscape';
+  // 창 크기는 선언서(native.window)에서 온다: 개발 실행은 --dev-window로, 묶음은 app.native.json으로. 셸은 숫자를 갖지 않는다(15번 문서 U7)
+  const windowSize = devWindowFrom(process.argv) ?? appPackage.window ?? {};
   const iconPath = path.join(appPackage.appDir, 'icon.png');
 
   mainWindow = new BrowserWindow({
     title: devUrl ? `${devTitle || appPackage.appName} (개발)` : appPackage.appName,
-    width: isLandscape ? 1280 : 1080,
-    height: isLandscape ? 820 : 860,
-    minWidth: 420,
-    minHeight: 680,
+    ...windowSize,
     backgroundColor: '#12100e',
     autoHideMenuBar: true,
     ...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
